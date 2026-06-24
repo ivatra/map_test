@@ -3,6 +3,7 @@ import { onMounted, useTemplateRef, watch } from "vue";
 
 import FeaturePopup from "./feature-popup.vue";
 import { useFeaturePopup } from "../composables/use-feature-popup";
+import { useHover } from "../composables/use-hover";
 import { useMap } from "../composables/use-map";
 import { useVectorLayer } from "../composables/use-vector-layer";
 import type { IFeatureCollection } from "../data/geojson.types";
@@ -23,6 +24,7 @@ const popup = useTemplateRef<HTMLDivElement>("popup");
 const { map, mount } = useMap();
 const { layer, render, applyStyle } = useVectorLayer();
 const { selected, attach, close } = useFeaturePopup();
+const { attach: attachHover } = useHover();
 
 function paint() {
   if (props.scale) applyStyle(props.scale);
@@ -40,6 +42,7 @@ function draw(collection: IFeatureCollection) {
 onMounted(() => {
   if (host.value) mount(host.value);
   if (map.value && popup.value) attach(map.value, popup.value);
+  if (map.value) attachHover(map.value);
   if (props.collection) draw(props.collection);
 });
 
