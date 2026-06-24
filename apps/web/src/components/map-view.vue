@@ -4,10 +4,12 @@ import { onMounted, useTemplateRef, watch } from "vue";
 import { useMap } from "../composables/use-map";
 import { useVectorLayer } from "../composables/use-vector-layer";
 import type { IFeatureCollection } from "../data/geojson.types";
+import type { IColorScale } from "../lib/color-scale";
 
 const props = withDefaults(
   defineProps<{
     collection?: IFeatureCollection;
+    scale?: IColorScale | null;
     visible?: boolean;
     opacity?: number;
   }>(),
@@ -16,7 +18,11 @@ const props = withDefaults(
 
 const host = useTemplateRef<HTMLDivElement>("host");
 const { map, mount } = useMap();
-const { layer, render } = useVectorLayer();
+const { layer, render, applyStyle } = useVectorLayer();
+
+function paint() {
+  if (props.scale) applyStyle(props.scale);
+}
 
 function draw(collection: IFeatureCollection) {
   if (!map.value) return;
@@ -24,6 +30,7 @@ function draw(collection: IFeatureCollection) {
   render(map.value, collection);
   layer.value?.setVisible(props.visible);
   layer.value?.setOpacity(props.opacity);
+  paint();
 }
 
 onMounted(() => {
@@ -47,6 +54,8 @@ watch(
   () => props.opacity,
   (opacity) => layer.value?.setOpacity(opacity),
 );
+
+watch(() => props.scale, paint, { deep: true });
 </script>
 
 <template>

@@ -5,8 +5,14 @@ import LayerPanel from "./components/layer-panel.vue";
 import MapView from "./components/map-view.vue";
 import UploadDropzone from "./components/upload-dropzone.vue";
 import type { IFeatureCollection } from "./data/geojson.types";
+import { numericProperties } from "./data/properties";
+import type { IColorScale } from "./lib/color-scale";
+
+const DEFAULT_START = "#ffe082";
+const DEFAULT_END = "#bf360c";
 
 const collection = shallowRef<IFeatureCollection>();
+const scale = ref<IColorScale | null>(null);
 const layerName = ref("");
 const isLayerVisible = ref(true);
 const layerOpacity = ref(1);
@@ -19,6 +25,12 @@ function handleLoaded(loaded: IFeatureCollection, name: string) {
   layerName.value = name;
   isLayerVisible.value = true;
   layerOpacity.value = 1;
+
+  const numeric = numericProperties(loaded);
+
+  scale.value = numeric.length
+    ? { property: numeric[0], steps: 5, startColor: DEFAULT_START, endColor: DEFAULT_END }
+    : null;
 }
 </script>
 
@@ -27,6 +39,7 @@ function handleLoaded(loaded: IFeatureCollection, name: string) {
     <v-main class="shell">
       <MapView
         :collection="collection"
+        :scale="scale"
         :visible="isLayerVisible"
         :opacity="layerOpacity" />
 
