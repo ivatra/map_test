@@ -12,6 +12,11 @@ export function registerUploadRoute(app: FastifyInstance) {
     if (!file) throw new HttpError(400, "No file uploaded");
 
     const buffer = await file.toBuffer();
+    const isCsv =
+      /\.csv$/i.test(file.filename) || file.mimetype === "text/csv";
+
+    if (!isCsv) throw new HttpError(415, "Only CSV files are accepted");
+
     const rows = parseCsv(buffer, config.maxRows);
 
     return rowsToGeoJson(rows, config.maxRows);
