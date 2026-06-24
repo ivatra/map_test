@@ -1,0 +1,14 @@
+{
+  "name": "map",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "bun --filter '*' dev",
+    "dev:web": "bun --filter web dev",
+    "dev:api": "bun --filter backend dev",
+    "build": "bun --filter '*' build"
+  }
+}
