@@ -7,7 +7,11 @@ export interface IColorScale {
 
 type TRgb = [number, number, number];
 
-export function buildPalette(start: string, end: string, steps: number): string[] {
+export function buildPalette(
+  start: string,
+  end: string,
+  steps: number,
+): string[] {
   if (steps <= 1) return [start];
 
   const from = hexToRgb(start);
@@ -21,7 +25,12 @@ export function buildPalette(start: string, end: string, steps: number): string[
   return palette;
 }
 
-export function bucketIndex(value: number, min: number, max: number, steps: number): number {
+export function bucketIndex(
+  value: number,
+  min: number,
+  max: number,
+  steps: number,
+): number {
   if (max <= min) return 0;
 
   const index = Math.floor(((value - min) / (max - min)) * steps);

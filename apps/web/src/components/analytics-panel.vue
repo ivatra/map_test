@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import type { IColorScale } from "../lib/color-scale";
 
-const props = defineProps<{ scale: IColorScale | null; properties: string[] }>();
+const props = defineProps<{
+  scale: IColorScale | null;
+  properties: string[];
+}>();
 const emit = defineEmits<{ "update:scale": [scale: IColorScale] }>();
 
 function patch(part: Partial<IColorScale>) {

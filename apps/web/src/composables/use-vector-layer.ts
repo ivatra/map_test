@@ -9,7 +9,11 @@ import Style from "ol/style/Style.js";
 import { markRaw, shallowRef } from "vue";
 
 import type { IFeatureCollection } from "../data/geojson.types";
-import { bucketIndex, buildPalette, type IColorScale } from "../lib/color-scale";
+import {
+  bucketIndex,
+  buildPalette,
+  type IColorScale,
+} from "../lib/color-scale";
 
 const format = new GeoJSON();
 const styleCache = new Map<string, Style>();

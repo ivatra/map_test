@@ -1,34 +1,16 @@
 <script setup lang="ts">
-import { ref } from "vue";
-
-import { useUpload } from "../composables/use-upload";
-import type { IFeatureCollection } from "../data/geojson.types";
-
-const emit = defineEmits<{ loaded: [collection: IFeatureCollection, name: string] }>();
-
-const { isLoading, error, upload } = useUpload();
-const isDragging = ref(false);
-
-async function handleDrop(event: DragEvent) {
-  isDragging.value = false;
-
-  const file = event.dataTransfer?.files[0];
-
-  if (!file) return;
-
-  const collection = await upload(file);
-
-  if (collection) emit("loaded", collection, file.name);
-}
+defineProps<{
+  hasData: boolean;
+  isDragging: boolean;
+  isLoading: boolean;
+}>();
 </script>
 
 <template>
   <div
+    v-if="!hasData || isDragging || isLoading"
     class="dropzone"
-    :class="{ 'dropzone--active': isDragging }"
-    @dragover.prevent="isDragging = true"
-    @dragleave.prevent="isDragging = false"
-    @drop.prevent="handleDrop">
+    :class="{ 'dropzone--active': isDragging }">
     <v-card
       class="dropzone__card"
       elevation="6">
@@ -43,11 +25,12 @@ async function handleDrop(event: DragEvent) {
           color="primary"
           >mdi-cloud-upload-outline</v-icon
         >
-        <div class="dropzone__title">Drop a CSV file to map it</div>
-        <div
-          v-if="error"
-          class="dropzone__error">
-          {{ error }}
+        <div class="dropzone__title">
+          {{
+            hasData
+              ? "Drop a CSV to replace the layer"
+              : "Drop a CSV file to map it"
+          }}
         </div>
       </template>
     </v-card>
@@ -78,11 +61,6 @@ async function handleDrop(event: DragEvent) {
 
   &__title {
     font-size: 1.05rem;
-  }
-
-  &__error {
-    color: rgb(var(--v-theme-error));
-    font-size: 0.85rem;
   }
 }
 </style>

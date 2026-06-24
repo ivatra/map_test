@@ -1,13 +1,21 @@
 import { ref } from "vue";
 
 import type { IFeatureCollection } from "../data/geojson.types";
-import { uploadCsv } from "../data/upload";
+import { uploadCsv, validateCsvFile } from "../data/upload";
 
 export function useUpload() {
   const isLoading = ref(false);
   const error = ref<string>();
 
   async function upload(file: File): Promise<IFeatureCollection | null> {
+    const problem = validateCsvFile(file);
+
+    if (problem) {
+      error.value = problem;
+
+      return null;
+    }
+
     isLoading.value = true;
     error.value = undefined;
     try {
