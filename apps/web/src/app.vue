@@ -1,18 +1,17 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import MapView from './components/map-view.vue'
+</script>
 
 <template>
   <v-app>
-    <v-main>
-      <div class="placeholder">CSV Map</div>
+    <v-main class="shell">
+      <MapView />
     </v-main>
   </v-app>
 </template>
 
 <style scoped lang="scss">
-.placeholder {
-  display: grid;
-  place-items: center;
+.shell {
   height: 100vh;
-  font-size: 1.5rem;
 }
 </style>
