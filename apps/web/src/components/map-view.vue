@@ -50,15 +50,10 @@ watch(
   },
 );
 
-watch(
-  () => props.visible,
-  (visible) => layer.value?.setVisible(visible),
-);
-
-watch(
-  () => props.opacity,
-  (opacity) => layer.value?.setOpacity(opacity),
-);
+watch([() => props.visible, () => props.opacity], ([visible, opacity]) => {
+  layer.value?.setVisible(visible);
+  layer.value?.setOpacity(opacity);
+});
 
 watch(() => props.scale, paint, { deep: true });
 </script>
