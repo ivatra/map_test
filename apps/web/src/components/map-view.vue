@@ -5,22 +5,47 @@ import { useMap } from "../composables/use-map";
 import { useVectorLayer } from "../composables/use-vector-layer";
 import type { IFeatureCollection } from "../data/geojson.types";
 
-const props = defineProps<{ collection?: IFeatureCollection }>();
+const props = withDefaults(
+  defineProps<{
+    collection?: IFeatureCollection;
+    visible?: boolean;
+    opacity?: number;
+  }>(),
+  { visible: true, opacity: 1 },
+);
 
 const host = useTemplateRef<HTMLDivElement>("host");
 const { map, mount } = useMap();
-const { render } = useVectorLayer();
+const { layer, render } = useVectorLayer();
+
+function draw(collection: IFeatureCollection) {
+  if (!map.value) return;
+
+  render(map.value, collection);
+  layer.value?.setVisible(props.visible);
+  layer.value?.setOpacity(props.opacity);
+}
 
 onMounted(() => {
   if (host.value) mount(host.value);
-  if (map.value && props.collection) render(map.value, props.collection);
+  if (props.collection) draw(props.collection);
 });
 
 watch(
   () => props.collection,
   (collection) => {
-    if (map.value && collection) render(map.value, collection);
+    if (collection) draw(collection);
   },
+);
+
+watch(
+  () => props.visible,
+  (visible) => layer.value?.setVisible(visible),
+);
+
+watch(
+  () => props.opacity,
+  (opacity) => layer.value?.setOpacity(opacity),
 );
 </script>
 

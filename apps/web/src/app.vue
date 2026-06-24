@@ -1,22 +1,42 @@
 <script setup lang="ts">
-import { computed, shallowRef } from "vue";
+import { computed, ref, shallowRef } from "vue";
 
+import LayerPanel from "./components/layer-panel.vue";
 import MapView from "./components/map-view.vue";
 import UploadDropzone from "./components/upload-dropzone.vue";
 import type { IFeatureCollection } from "./data/geojson.types";
 
 const collection = shallowRef<IFeatureCollection>();
-const hasData = computed(() => !!collection.value);
+const layerName = ref("");
+const isLayerVisible = ref(true);
+const layerOpacity = ref(1);
 
-function handleLoaded(loaded: IFeatureCollection) {
+const hasData = computed(() => !!collection.value);
+const pointCount = computed(() => collection.value?.features.length ?? 0);
+
+function handleLoaded(loaded: IFeatureCollection, name: string) {
   collection.value = loaded;
+  layerName.value = name;
+  isLayerVisible.value = true;
+  layerOpacity.value = 1;
 }
 </script>
 
 <template>
   <v-app>
     <v-main class="shell">
-      <MapView :collection="collection" />
+      <MapView
+        :collection="collection"
+        :visible="isLayerVisible"
+        :opacity="layerOpacity" />
+
+      <LayerPanel
+        v-if="hasData"
+        v-model:visible="isLayerVisible"
+        v-model:opacity="layerOpacity"
+        :name="layerName"
+        :count="pointCount" />
+
       <UploadDropzone
         v-if="!hasData"
         @loaded="handleLoaded" />

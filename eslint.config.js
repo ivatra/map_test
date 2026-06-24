@@ -93,6 +93,7 @@ export default tseslint.config(
       ...sharedRules,
       "vue/multi-word-component-names": "off",
       "vue/no-undef-components": "off",
+      "vue/require-default-prop": "off",
     },
   },
   {

@@ -4,7 +4,7 @@ import { ref } from "vue";
 import { useUpload } from "../composables/use-upload";
 import type { IFeatureCollection } from "../data/geojson.types";
 
-const emit = defineEmits<{ loaded: [collection: IFeatureCollection] }>();
+const emit = defineEmits<{ loaded: [collection: IFeatureCollection, name: string] }>();
 
 const { isLoading, error, upload } = useUpload();
 const isDragging = ref(false);
@@ -18,7 +18,7 @@ async function handleDrop(event: DragEvent) {
 
   const collection = await upload(file);
 
-  if (collection) emit("loaded", collection);
+  if (collection) emit("loaded", collection, file.name);
 }
 </script>
 
