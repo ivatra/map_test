@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef } from "vue";
 
+import AnalyticsPanel from "./components/analytics-panel.vue";
 import LayerPanel from "./components/layer-panel.vue";
 import MapView from "./components/map-view.vue";
 import UploadDropzone from "./components/upload-dropzone.vue";
@@ -19,6 +20,9 @@ const layerOpacity = ref(1);
 
 const hasData = computed(() => !!collection.value);
 const pointCount = computed(() => collection.value?.features.length ?? 0);
+const numericProps = computed(() =>
+  collection.value ? numericProperties(collection.value) : [],
+);
 
 function handleLoaded(loaded: IFeatureCollection, name: string) {
   collection.value = loaded;
@@ -49,6 +53,11 @@ function handleLoaded(loaded: IFeatureCollection, name: string) {
         v-model:opacity="layerOpacity"
         :name="layerName"
         :count="pointCount" />
+
+      <AnalyticsPanel
+        v-if="hasData"
+        v-model:scale="scale"
+        :properties="numericProps" />
 
       <UploadDropzone
         v-if="!hasData"
