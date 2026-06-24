@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { onMounted, useTemplateRef, watch } from "vue";
 
+import FeaturePopup from "./feature-popup.vue";
+import { useFeaturePopup } from "../composables/use-feature-popup";
 import { useMap } from "../composables/use-map";
 import { useVectorLayer } from "../composables/use-vector-layer";
 import type { IFeatureCollection } from "../data/geojson.types";
@@ -17,8 +19,10 @@ const props = withDefaults(
 );
 
 const host = useTemplateRef<HTMLDivElement>("host");
+const popup = useTemplateRef<HTMLDivElement>("popup");
 const { map, mount } = useMap();
 const { layer, render, applyStyle } = useVectorLayer();
+const { selected, attach, close } = useFeaturePopup();
 
 function paint() {
   if (props.scale) applyStyle(props.scale);
@@ -35,6 +39,7 @@ function draw(collection: IFeatureCollection) {
 
 onMounted(() => {
   if (host.value) mount(host.value);
+  if (map.value && popup.value) attach(map.value, popup.value);
   if (props.collection) draw(props.collection);
 });
 
@@ -62,6 +67,12 @@ watch(() => props.scale, paint, { deep: true });
   <div
     ref="host"
     class="map" />
+
+  <div ref="popup">
+    <FeaturePopup
+      :properties="selected"
+      @close="close" />
+  </div>
 </template>
 
 <style scoped lang="scss">
