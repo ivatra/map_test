@@ -32,10 +32,20 @@ bun run dev:web    # web on :5173, proxies /upload to the backend
 
 Open http://localhost:5173 and drop `samples/cities.csv` onto the map.
 
+## Docker
+
+```
+docker compose up --build
+```
+
+Web on http://localhost:8081, the backend stays internal and is reached through
+the nginx proxy.
+
 ## Build
 
 ```
-bun run build
+bun run build       # bundles the web app (the backend runs straight from source on bun)
+cd apps/web && bun run typecheck
 ```
 
 ## CSV format
