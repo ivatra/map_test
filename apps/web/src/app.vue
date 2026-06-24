@@ -16,7 +16,7 @@ function handleLoaded(loaded: IFeatureCollection) {
 <template>
   <v-app>
     <v-main class="shell">
-      <MapView />
+      <MapView :collection="collection" />
       <UploadDropzone
         v-if="!hasData"
         @loaded="handleLoaded" />
