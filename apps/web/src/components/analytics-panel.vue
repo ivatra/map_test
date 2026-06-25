@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import type { IColorScale } from "../lib/color-scale";
+import ColorLegend from "./color-legend.vue";
+import type { IColorScale, IScaleBucket } from "../lib/color-scale";
 
 const props = defineProps<{
   scale: IColorScale | null;
   properties: string[];
+  buckets: IScaleBucket[];
 }>();
 const emit = defineEmits<{ "update:scale": [scale: IColorScale] }>();
 
@@ -59,6 +61,11 @@ function handleColor(key: "startColor" | "endColor", event: Event) {
           @input="handleColor('endColor', $event)" />
       </label>
     </div>
+
+    <ColorLegend
+      v-if="buckets.length"
+      :property="scale.property"
+      :buckets="buckets" />
   </v-card>
 </template>
 

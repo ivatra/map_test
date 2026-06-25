@@ -8,8 +8,8 @@ import UploadDropzone from "./components/upload-dropzone.vue";
 import { useFileDrop } from "./composables/use-file-drop";
 import { useUpload } from "./composables/use-upload";
 import type { IFeatureCollection } from "./data/geojson.types";
-import { numericProperties } from "./data/properties";
-import type { IColorScale } from "./lib/color-scale";
+import { numericExtent, numericProperties } from "./data/properties";
+import { buildBuckets, type IColorScale } from "./lib/color-scale";
 
 const DEFAULT_START = "#ffe082";
 const DEFAULT_END = "#bf360c";
@@ -30,6 +30,13 @@ const pointCount = computed(() => collection.value?.features.length ?? 0);
 const numericProps = computed(() =>
   collection.value ? numericProperties(collection.value) : [],
 );
+const buckets = computed(() => {
+  if (!collection.value || !scale.value) return [];
+
+  const extent = numericExtent(collection.value, scale.value.property);
+
+  return extent ? buildBuckets(scale.value, extent.min, extent.max) : [];
+});
 
 watch(error, (message) => {
   if (message) showError.value = true;
@@ -81,7 +88,8 @@ async function load(file: File) {
       <AnalyticsPanel
         v-if="hasData"
         v-model:scale="scale"
-        :properties="numericProps" />
+        :properties="numericProps"
+        :buckets="buckets" />
 
       <UploadDropzone
         :has-data="hasData"

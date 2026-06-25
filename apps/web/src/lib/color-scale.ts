@@ -5,6 +5,12 @@ export interface IColorScale {
   endColor: string;
 }
 
+export interface IScaleBucket {
+  from: number;
+  to: number;
+  color: string;
+}
+
 type TRgb = [number, number, number];
 
 export function buildPalette(
@@ -36,6 +42,21 @@ export function bucketIndex(
   const index = Math.floor(((value - min) / (max - min)) * steps);
 
   return Math.min(Math.max(index, 0), steps - 1);
+}
+
+export function buildBuckets(
+  scale: IColorScale,
+  min: number,
+  max: number,
+): IScaleBucket[] {
+  const palette = buildPalette(scale.startColor, scale.endColor, scale.steps);
+  const span = (max - min) / scale.steps;
+
+  return palette.map((color, index) => ({
+    from: min + span * index,
+    to: index === scale.steps - 1 ? max : min + span * (index + 1),
+    color,
+  }));
 }
 
 function hexToRgb(hex: string): TRgb {

@@ -15,3 +15,22 @@ export function numericProperties(collection: IFeatureCollection): string[] {
 
   return [...numeric].filter((key) => !rejected.has(key));
 }
+
+export function numericExtent(
+  collection: IFeatureCollection,
+  property: string,
+): { min: number; max: number } | null {
+  let min = Infinity;
+  let max = -Infinity;
+
+  for (const feature of collection.features) {
+    const value = feature.properties[property];
+
+    if (typeof value !== "number") continue;
+
+    if (value < min) min = value;
+    if (value > max) max = value;
+  }
+
+  return min <= max ? { min, max } : null;
+}
