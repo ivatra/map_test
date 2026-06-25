@@ -27,15 +27,34 @@ export function useFeaturePopup() {
     map.addOverlay(overlay.value);
 
     clickKey = map.on("singleclick", (event) => {
-      const feature = map.forEachFeatureAtPixel(event.pixel, (found) => found);
+      const hit = map.forEachFeatureAtPixel(event.pixel, (found) => found);
 
-      if (!feature) return close();
+      if (!hit) return close();
 
-      const entries = Object.entries(feature.getProperties()).filter(
-        ([key]) => key !== "geometry",
-      );
+      const members = hit.get("features");
 
-      selected.value = Object.fromEntries(entries);
+      if (Array.isArray(members) && members.length > 1) {
+        const view = map.getView();
+
+        view.animate({
+          center: event.coordinate,
+          zoom: (view.getZoom() ?? 2) + 2,
+          duration: 250,
+        });
+
+        return close();
+      }
+
+      const point = Array.isArray(members) ? members[0] : hit;
+      const props: TFeatureProperties = {};
+
+      for (const [key, value] of Object.entries(point.getProperties())) {
+        if (key === "geometry") continue;
+
+        props[key] = typeof value === "number" ? value : String(value);
+      }
+
+      selected.value = props;
       overlay.value?.setPosition(event.coordinate);
     });
   }
